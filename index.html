@@ -30,6 +30,9 @@
       11주차: 색 대비, 색 외 상태 표시, 초점 표시, 본문 바로가기, 탭 방향키, 버튼 이름
       12주차: 재사용 UI 컴포넌트 - 모달(계산 기준 안내·삭제 확인), 아코디언(자주 묻는 질문),
               탭을 공통 함수로 정리
+      13주차: 작성 중인 신청 임시 보관과 새로고침 뒤 복구
+      14주차: 사용성 점검 - 낱말 단위 줄바꿈, 완료 화면 버튼 이름·순서, 작은 버튼의 누르는 영역,
+              작은 글자 크기, 좁은 화면의 목록 카드 버튼 배치·계산 기준 모달 시작 위치
     -->
 
     <header class="site-header">
@@ -726,12 +729,14 @@
             <h3 tabindex="-1">물주기 알림 신청 완료</h3>
             <p id="done-message"></p>
             <div class="flow-actions">
-              <a class="button secondary" href="#my-plants" id="done-list-link">
+              <!-- 14주차: 신청을 끝낸 뒤 가장 많이 할 일(목록 확인)을 강조 버튼으로,
+                   새 신청 버튼은 무엇을 하는지 알 수 있는 이름의 보조 버튼으로 -->
+              <button type="button" class="button secondary" id="restart-button">
+                다른 식물도 신청하기
+              </button>
+              <a class="button" href="#my-plants" id="done-list-link">
                 내 식물 목록 보기
               </a>
-              <button type="button" class="button" id="restart-button">
-                처음부터 다시 신청하기
-              </button>
             </div>
           </div>
         </form>

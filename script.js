@@ -1568,8 +1568,11 @@ function openModal(modal, opener) {
   modal.showModal();
   document.body.classList.add('is-modal-open');
 
+  // 14주차: 내용이 화면보다 긴 모달은 아래쪽 버튼에 초점을 주면서 아래로 스크롤된 채 열렸음
+  // → 초점은 그대로 주되 스크롤하지 않고, 제목이 보이는 맨 위에서 시작
   const first = modal.querySelector('[data-modal-focus]') || modal.querySelector('[data-modal-close]');
-  first.focus();
+  first.focus({ preventScroll: true });
+  modal.scrollTop = 0;
 }
 
 // result: 어떤 버튼으로 닫았는지 ('ok' 또는 빈 문자열)

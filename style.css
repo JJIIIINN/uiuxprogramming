@@ -46,6 +46,9 @@ body {
   letter-spacing: -0.01em;
   background-color: var(--white);
   -webkit-font-smoothing: antialiased;
+  /* 14주차: 한글 낱말 중간에서 줄이 바뀌지 않게 (띄어쓰기 없는 긴 글자는 넘치기 전에 줄바꿈) */
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 main,
@@ -115,6 +118,9 @@ main:focus {
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--blue-600);
   font-size: 22px;
   font-weight: 800;
@@ -133,7 +139,7 @@ main:focus {
 
 nav a {
   display: block;
-  padding: 8px 12px;
+  padding: 10px 12px;
   border-radius: 8px;
   color: var(--grey-700);
   font-size: 15px;
@@ -160,6 +166,7 @@ nav a[aria-current] {
   display: none;
   align-items: center;
   gap: 8px;
+  min-height: 44px;
   padding: 8px 12px;
   border: 1px solid var(--grey-200);
   border-radius: 10px;
@@ -881,6 +888,7 @@ nav a:focus-visible {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-height: 44px;
   color: var(--grey-800);
   font-size: 15px;
   font-weight: 500;
@@ -1184,7 +1192,7 @@ nav a:focus-visible {
 
 .finder-examples span {
   margin-right: 4px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--grey-600);
 }
@@ -1351,7 +1359,7 @@ nav a:focus-visible {
   border-radius: 999px;
   color: var(--grey-700);
   background-color: var(--grey-100);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   text-align: center;
 }
@@ -1433,7 +1441,7 @@ nav a:focus-visible {
   margin: 0 0 8px;
   padding: 3px 10px;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: 15px; /* 14주차: 카드에서 가장 먼저 읽을 물 줄 때 표시를 13px → 15px */
   font-weight: 700;
 }
 
@@ -1462,7 +1470,7 @@ nav a:focus-visible {
   border-radius: 6px;
   color: var(--grey-600);
   background-color: var(--grey-100);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   vertical-align: 2px;
 }
@@ -1518,6 +1526,11 @@ footer {
   border-top: 1px solid var(--grey-100);
   color: var(--grey-600);
   font-size: 14px;
+}
+
+/* 14주차: small 요소의 기본 축소(11.7px)를 없애고 푸터 글자 크기(14px) 그대로 */
+footer small {
+  font-size: inherit;
 }
 
 /* 11주차: 색만으로 구분하던 상태에 기호·문구 더하기 (화면 낭독기에는 괄호 뒤 문구로 읽힘) */
@@ -1964,6 +1977,25 @@ body.is-modal-open {
   color: var(--grey-900);
 }
 
+/* ===== 14주차: 사용성 점검 뒤 수정 ===== */
+
+/* 작은 버튼·링크도 손가락으로 누르기 쉽게 높이를 44px 이상으로 (전에는 33~42px) */
+.text-button,
+.edit-button,
+.finder-toggle,
+.finder-close,
+.keyword,
+.pick-button,
+.modal-close,
+.filter-button {
+  min-height: 44px;
+}
+
+/* 내 식물 목록 카드: 삭제 버튼도 누르기 쉬운 너비로 */
+.plant-actions .finder-close {
+  min-width: 64px;
+}
+
 /* 움직임 줄이기 설정을 켠 사용자에게는 부드러운 스크롤·전환 효과를 끔 */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -2134,7 +2166,7 @@ body.is-modal-open {
   }
 
   .flow-progress li {
-    font-size: 13px;
+    font-size: 14px;
   }
 
   /* 식물 찾기: 결과의 선택 버튼은 아래 줄 전체 너비 */
@@ -2145,6 +2177,16 @@ body.is-modal-open {
 
   .pick-button {
     width: 100%;
+  }
+
+  /* 14주차: 내 식물 목록 카드는 좁은 화면에서도 두 버튼을 한 줄에 (물 줬어요는 남는 너비, 삭제는 오른쪽) */
+  .plant-actions {
+    flex-wrap: nowrap;
+  }
+
+  .plant-actions .pick-button {
+    flex: 1;
+    width: auto;
   }
 
   .field {
@@ -2203,5 +2245,20 @@ body.is-modal-open {
 
   .accordion-panel {
     padding: 0 18px 18px;
+  }
+}
+
+/* 14주차: 아주 좁은 화면(400px 이하) */
+@media (max-width: 400px) {
+  /* 진행 표시 글자를 14px로 키워도 한 줄에 들어가게, 칸 너비를 단계 이름 길이에 맞춤 */
+  .flow-progress {
+    grid-template-columns: 1.4fr 1.7fr 1fr 1fr;
+  }
+}
+
+@media (max-width: 359px) {
+  /* 식물 찾기: 입력칸이 좁아 검색어가 잘리던 것을, 찾기 버튼을 아래 줄로 내려 해결 */
+  .finder-search {
+    flex-direction: column;
   }
 }
