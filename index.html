@@ -33,6 +33,8 @@
       13주차: 작성 중인 신청 임시 보관과 새로고침 뒤 복구
       14주차: 사용성 점검 - 낱말 단위 줄바꿈, 완료 화면 버튼 이름·순서, 작은 버튼의 누르는 영역,
               작은 글자 크기, 좁은 화면의 목록 카드 버튼 배치·계산 기준 모달 시작 위치
+      기말: 고른 종류·자리로 계산한 물주기 간격과 계산 근거 표시, 내 식물 목록에서 새 식물 등록 시작,
+            전화번호 줄바꿈 방지
     -->
 
     <header class="site-header">
@@ -485,6 +487,13 @@
                 </p>
                 <p id="signup-place-error" class="field-error"></p>
               </fieldset>
+              <!-- 기말: 종류와 자리를 고르면 계산된 간격과 근거를 바로 보여 줌 -->
+              <p
+                id="interval-preview"
+                class="interval-preview wide"
+                aria-live="polite"
+                hidden
+              ></p>
             </div>
             <p class="step-alert" role="alert"></p>
             <div class="flow-actions">
@@ -653,6 +662,7 @@
                   <div><dt>놓아둔 자리</dt><dd id="summary-place"></dd></div>
                   <div><dt>물주기 간격</dt><dd id="summary-interval"></dd></div>
                 </dl>
+                <p id="summary-basis" class="summary-basis"></p>
               </div>
               <div class="summary-group">
                 <div class="summary-head">
@@ -800,6 +810,12 @@
         <p id="plant-message" class="plant-message" tabindex="-1" aria-live="polite"></p>
 
         <ul id="plant-list" class="plant-list"></ul>
+
+        <!-- 기말: 목록을 확인한 뒤 바로 다음 식물을 등록할 수 있게 -->
+        <div id="plant-next" class="plant-next" hidden>
+          <p>다른 식물도 알림을 받고 싶다면 이어서 등록해 보세요.</p>
+          <button type="button" class="button" id="new-plant-button">새 식물 등록하기</button>
+        </div>
 
         <!-- 등록한 식물이 하나도 없을 때 -->
         <div id="plants-none" class="plants-empty" hidden>

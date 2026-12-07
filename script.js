@@ -31,6 +31,26 @@ function getWaterInterval(plant, place) {
   return Math.round(waterDays[plant] * placeRatio[place]);
 }
 
+// 기말: 간격을 어떻게 계산했는지 보여 주는 문장
+// 예: "기본 21일 × 빛이 적은 방 안 1.2배 = 25.2일 → 반올림해 25일"
+function getIntervalBasis(plant, place, placeName) {
+  const exact = Math.round(waterDays[plant] * placeRatio[place] * 10) / 10;
+  const interval = getWaterInterval(plant, place);
+  let text = '기본 ' + waterDays[plant] + '일 × ' + placeName + ' ' + placeRatio[place] + '배 = ' + exact + '일';
+  if (exact !== interval) {
+    text += ' → 반올림해 ' + interval + '일';
+  }
+  return text;
+}
+
+// 기말: 전화번호처럼 중간에서 줄이 바뀌면 읽기 어려운 글자는 한 덩어리로
+function createNowrap(text) {
+  const span = document.createElement('span');
+  span.className = 'nowrap';
+  span.textContent = text;
+  return span;
+}
+
 // 오늘부터 며칠 뒤의 날짜 구하기
 function getDateAfter(days) {
   const date = new Date();
@@ -267,6 +287,8 @@ const summarySms = document.querySelector('#summary-sms');
 const summaryTime = document.querySelector('#summary-time');
 const summaryFirst = document.querySelector('#summary-first');
 const doneMessage = document.querySelector('#done-message');
+const summaryBasis = document.querySelector('#summary-basis');
+const intervalPreview = document.querySelector('#interval-preview');
 
 const placeNames = {
   window: '햇빛 드는 창가',
@@ -620,6 +642,9 @@ function fillSummary() {
   }
   summaryPlace.textContent = placeNames[place];
   summaryInterval.textContent = interval + '일마다';
+  summaryBasis.textContent =
+    '물주기 간격 계산: ' + summaryType.textContent.replace(' (생김새로 찾음)', '') + ' ' +
+    getIntervalBasis(plant, place, placeNames[place]);
   summaryEmail.textContent = signupEmail.value.trim();
   summarySms.textContent = signupSms.checked ? signupPhone.value : '받지 않음';
   summaryTime.textContent = getTimeLabel();
@@ -698,14 +723,15 @@ function setSubmitting(on) {
   }
 }
 
-function getDoneMessage() {
-  let message =
+function showDoneMessage() {
+  doneMessage.textContent =
     summaryName.textContent + '의 첫 물주기 알림을 ' + summaryFirst.textContent + '에 ' +
     summaryEmail.textContent + ' 주소';
   if (signupSms.checked) {
-    message += '와 ' + signupPhone.value + ' 문자';
+    // 기말: 번호가 '010-' 뒤에서 줄바꿈되지 않게
+    doneMessage.append('와 ', createNowrap(signupPhone.value), ' 문자');
   }
-  return message + '로 보내 드릴게요.';
+  doneMessage.append('로 보내 드릴게요.');
 }
 
 // 신청 보내기: 1.5초 동안 '신청하는 중' 상태를 보여 준 뒤 결과 처리
@@ -770,7 +796,7 @@ function finishSignup() {
 
   hideSubmitStatus();
   signupSubmit.textContent = '알림 신청하기';
-  doneMessage.textContent = getDoneMessage();
+  showDoneMessage();
 
   // 내 식물 목록에 바로 반영 (새 식물이 보이도록 전체 보기로)
   currentFilter = 'all';
@@ -839,6 +865,7 @@ function clearSignupInputs() {
   setCheck(emailCheck, '', '');
   setCheck(phoneCheck, '', '');
   resetFinder();
+  updateIntervalPreview();
 }
 
 // 처음부터 다시: 입력값·안내 문구·버튼 상태·조건부 영역·진행 상태·임시 보관한 내용 모두 초기화
@@ -851,10 +878,36 @@ function restartSignup() {
   signupForm.querySelectorAll('.summary dd').forEach(function (item) {
     item.textContent = '';
   });
+  summaryBasis.textContent = '';
   doneMessage.textContent = '';
 
   showStep(0);
 }
+
+// 기말: 내 식물 단계에서 종류와 자리를 모두 고르면 계산된 간격과 근거를 바로 표시
+// (생김새로 찾은 식물의 '기본 ○일'과 확인 화면의 간격이 왜 다른지 알 수 있게)
+function updateIntervalPreview() {
+  const plant = signupType.value;
+  const place = getChecked(signupPlace);
+
+  if (plant === '' || !place) {
+    intervalPreview.hidden = true;
+    intervalPreview.textContent = '';
+    return;
+  }
+
+  const strong = document.createElement('strong');
+  strong.textContent = '이 자리에서는 ' + getWaterInterval(plant, place) + '일마다 물을 줘요.';
+  intervalPreview.textContent = '';
+  intervalPreview.append(
+    strong,
+    ' ' + getPlantTypeName(plant) + ' ' + getIntervalBasis(plant, place, placeNames[place])
+  );
+  intervalPreview.hidden = false;
+}
+
+signupType.addEventListener('change', updateIntervalPreview);
+signupPlace.addEventListener('change', updateIntervalPreview);
 
 signupForm.addEventListener('submit', handleFlowSubmit);
 signupForm.addEventListener('click', handleFlowClick);
@@ -1059,7 +1112,7 @@ function showFoundNote(value) {
   } else {
     const plantName = signupType.options[signupType.selectedIndex].text;
     setTypeNote(
-      '생김새로 찾은 식물: ' + plantName + ' · 기본 ' + waterDays[value] + '일마다 물주기',
+      '생김새로 찾은 식물: ' + plantName + ' · 기본 ' + waterDays[value] + '일마다 물주기 (놓아둔 자리에 따라 달라져요)',
       'success'
     );
   }
@@ -1072,6 +1125,7 @@ function pickPlant(value) {
   setFieldError(signupType, '');
   closeFinder();
   showFoundNote(value);
+  updateIntervalPreview();
   signupType.focus();
   saveDraft();
 }
@@ -1230,6 +1284,8 @@ const plantsNoMatch = document.querySelector('#plants-no-match');
 const noMatchName = document.querySelector('#no-match-name');
 const filterButtons = document.querySelectorAll('.filter-button');
 const sampleButton = document.querySelector('#sample-button');
+const plantNext = document.querySelector('#plant-next');
+const newPlantButton = document.querySelector('#new-plant-button');
 const showAllButton = document.querySelector('#show-all-button');
 
 const filterNames = {
@@ -1317,7 +1373,10 @@ function createPlantItem(record, status) {
     getPlantTypeName(record.plant) + ' · ' + (placeNames[record.place] || '자리 정보 없음') +
     ' · ' + status.interval + '일마다';
   notice.className = 'plant-meta';
-  notice.textContent = '알림 ' + record.time + ' · ' + record.email + (record.phone ? ' · 문자 ' + record.phone : '');
+  notice.textContent = '알림 ' + record.time + ' · ' + record.email;
+  if (record.phone) {
+    notice.append(' · ', createNowrap('문자 ' + record.phone));
+  }
 
   actions.className = 'plant-actions';
   waterAction.type = 'button';
@@ -1398,6 +1457,7 @@ function renderPlantList() {
   plantList.hidden = shown.length === 0;
   plantsNone.hidden = plants.length > 0;
   plantsNoMatch.hidden = plants.length === 0 || shown.length > 0;
+  plantNext.hidden = plants.length === 0;
   noMatchName.textContent = filterNames[currentFilter];
 
   if (plants.length === 0) {
@@ -1543,6 +1603,23 @@ function addSamplePlants() {
   setPlantMessage('예시 식물 4개를 넣었어요. 위의 버튼을 눌러 물 줄 때별로 골라 보세요.', 'is-success');
   plantMessage.focus();
 }
+
+// 기말: 목록을 본 뒤 다음 식물 등록으로 바로 이어지게
+// - 신청을 끝낸 상태(완료 화면)면 새 신청으로 초기화하고 1단계(내 식물)부터
+// - 아직 시작 전이면 1단계로
+// - 작성 중인 신청에 값이 있으면 지우지 않고 작성하던 단계로 (지우려면 '처음부터 다시 작성')
+function startNewPlant() {
+  if (currentStep === doneStep) {
+    restartSignup();
+    showStep(1);
+  } else if (currentStep === 0 || !hasDraftValues(collectDraft())) {
+    showStep(1);
+  } else {
+    showStep(currentStep);
+  }
+}
+
+newPlantButton.addEventListener('click', startNewPlant);
 
 filterButtons.forEach(function (button) {
   button.addEventListener('click', handleFilterClick);
@@ -1946,6 +2023,7 @@ function restoreDraft() {
     foundPlant = signupType.value;
     showFoundNote(foundPlant);
   }
+  updateIntervalPreview();
   finderInput.value = draftText(draft.finderQuery, 40);
   if (draft.finderOpen === true) {
     openFinder(false);
